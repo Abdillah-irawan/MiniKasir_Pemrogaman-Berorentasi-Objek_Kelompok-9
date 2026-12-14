@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Transaksi Baru{% endblock %}
+{% block page_name %}Transaksi Baru{% endblock %}
+{% block head %}<meta name="description" content="Halaman transaksi kasir MiniKasir">{% endblock %}
+{% block content %}
+<div class="page-heading pos-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> MEJA KASIR</div><h1>Transaksi <em>baru.</em></h1><p class="page-subtitle">Pilih produk di katalog, masukkan jumlahnya, lalu selesaikan pembayaran.</p></div><div class="cashier-live"><span class="live-pulse"></span> Siap melayani</div></div>
+<div class="pos-layout">
+  <section class="pos-catalog">
+    <div class="catalog-toolbar"><label class="search-box pos-search"><span>⌕</span><input id="productSearch" type="search" placeholder="Cari nama produk atau scan barcode..." autocomplete="off"><kbd>/</kbd></label><button class="scan-button" id="scanBarcodeButton" type="button" title="Scan barcode dengan kamera">▧ <span>Scan</span></button></div>
+    <div class="category-tabs" id="categoryTabs"><button class="category-tab active" data-category="">Semua produk <span>{{ product_data|length }}</span></button>{% for category in categories %}<button class="category-tab" data-category="{{ category }}">{{ category }}</button>{% endfor %}</div>
+    <div class="catalog-meta"><b id="catalogCount">{{ product_data|length }} produk</b><span>Klik produk untuk menambahkan ke keranjang</span></div>
+    <div class="product-grid" id="posProductGrid">
+      {% for p in product_data %}<button type="button" class="pos-product-card" data-product-id="{{ p.id }}"><div class="pos-product-visual visual-{{ loop.index0 % 6 }}">{% if p.photo %}<img src="{{ url_for('static', filename='uploads/' + p.photo) }}" alt="{{ p.name }}">{% else %}<span>{{ p.name[:1]|upper }}</span><small>{{ p.category|upper }}</small>{% endif %}<i>+</i></div><div class="pos-product-info"><b>{{ p.name }}</b><span>{{ p.price|money }} <small>/ {{ p.unit }}</small></span><small class="pos-stock {% if p.stock|float <= 2 %}pos-stock-low{% endif %}">Stok {{ p.stock|qty }} {{ p.unit }}</small></div></button>{% endfor %}
+    </div>
+    <div class="catalog-empty" id="catalogEmpty" hidden><span>⌕</span><b>Produk tidak ditemukan</b><small>Coba kata kunci atau kategori lainnya.</small></div>
+  </section>
+  <aside class="cart-panel">
+    <div class="cart-header"><div><span class="section-kicker">PENJUALAN HARI INI</span><h2>Keranjang <span id="cartCount" class="cart-count">0</span></h2></div><button type="button" class="clear-cart" id="clearCart">Kosongkan</button></div>
+    <div class="cart-customer"><div class="customer-icon">♙</div><div><b>Pelanggan umum</b><small>Pembelian langsung di toko</small></div><span class="walkin-tag">WALK-IN</span></div>
+    <div class="cart-list" id="cartList"><div class="cart-empty"><div class="cart-empty-illustration">🛍</div><b>Keranjang masih kosong</b><span>Pilih produk dari katalog<br>untuk memulai transaksi.</span></div></div>
+    <div class="cart-calculation"><div class="calc-row"><span>Subtotal</span><b id="cartSubtotal">Rp0</b></div><div class="calc-row"><span>Diskon</span><b>Rp0</b></div><div class="total-row"><span>Total belanja</span><strong id="cartTotal">Rp0</strong></div>
+      <label class="payment-label" for="amountPaid">Uang diterima</label><div class="payment-input-wrap"><span>Rp</span><input type="number" id="amountPaid" min="0" step="1" placeholder="Masukkan nominal" inputmode="numeric"></div>
+      <div class="change-row"><span>Kembalian</span><b id="changeAmount">Rp0</b></div><div class="payment-message" id="paymentMessage" aria-live="polite">Masukkan nominal pembayaran pelanggan.</div>
+      <button class="button button-checkout" id="checkoutButton" type="button" disabled><span>✓</span> Proses pembayaran <span class="checkout-arrow">→</span></button>
+      <div class="secure-note"><span>▣</span> Stok diperbarui setelah pembayaran berhasil</div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script>window.MINIKASIR_PRODUCTS = {{ product_data|tojson }};</script><script src="{{ url_for('static', filename='js/scanner.js') }}"></script><script src="{{ url_for('static', filename='js/pos.js') }}"></script>{% endblock %}
